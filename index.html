@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>There is/There are</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: #0a0005;
+      overflow: hidden;
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      color: #e0e0e0;
+      touch-action: manipulation;
+    }
+
+    /* FULL ANIMATED UPSIDE DOWN BACKGROUND — vibrant, with red veins and glowing effect */
+    .bg {
+      position: fixed;
+      inset: 0;
+      background-image: url('https://img.genially.com/69280f411dd3350008276459/bc4786b9-9cde-4eda-a9cd-4a184e26d3db.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 0;
+    }
+    .bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(45deg, rgba(200, 40, 40, 0.12) 0px, rgba(200, 40, 40, 0.12) 2px, transparent 2px, transparent 8px);
+      pointer-events: none;
+      animation: subtlePulse 4s ease-in-out infinite;
+    }
+    .bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 80%, rgba(220, 60, 50, 0.25), transparent 70%);
+      pointer-events: none;
+      animation: glowShift 6s ease-in-out infinite;
+    }
+
+    @keyframes subtlePulse {
+      0% { opacity: 0.4; }
+      50% { opacity: 0.9; }
+      100% { opacity: 0.4; }
+    }
+
+    @keyframes glowShift {
+      0% { transform: scale(1); opacity: 0.3; }
+      50% { transform: scale(1.2); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 0.3; }
+    }
+
+    /* Floating particles — more of them, vivid */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      background: rgba(220, 60, 50, 0.7);
+      border-radius: 50%;
+      filter: blur(2px);
+      animation: floatParticle linear infinite;
+    }
+    @keyframes floatParticle {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.9; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    :root {
+      --primary: #b32d2d;
+      --primary-glow: #ff4d4d;
+      --split-ms: 420ms;
+      --note-fade-ms: 180ms;
+      --note-move-ms: 220ms;
+    }
+
+    /* Counter */
+    .counter {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 16px;
+      border-radius: 40px;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      border: 1px solid #b32d2d;
+      box-shadow: 0 0 10px rgba(180, 40, 40, 0.5), inset 0 0 5px rgba(255, 60, 60, 0.2);
+      font-family: 'Share Tech Mono', monospace;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      background: #ff3333;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #ff4d4d;
+      animation: pulseRed 1.2s infinite;
+    }
+    @keyframes pulseRed {
+      0% { opacity: 0.5; transform: scale(0.8); box-shadow: 0 0 0 0 rgba(210, 40, 40, 0.6);}
+      100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 0 6px rgba(210, 40, 40, 0);}
+    }
+
+    /* Screens */
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: opacity 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.1), transform 0.5s ease;
+      z-index: 20;
+    }
+    .screen.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Start Card */
+    .startCard {
+      width: min(680px, calc(100vw - 40px));
+      background: rgba(8, 3, 15, 0.55);
+      backdrop-filter: blur(12px);
+      border: 2px solid #aa2e2e;
+      border-radius: 24px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.5), 0 0 0 2px rgba(180, 30, 30, 0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+      padding: 36px 28px;
+      text-align: center;
+    }
+    .startCard h1 {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2.6rem, 8vw, 4.2rem);
+      letter-spacing: 6px;
+      color: #e6c8a0;
+      text-shadow: 0 0 5px #b33, 0 0 15px #a00, 0 4px 10px black;
+      margin-bottom: 20px;
+    }
+    .startCard p {
+      color: #d4a0a0;
+      margin-bottom: 24px;
+      font-size: 1.1rem;
+    }
+    .btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font-family: 'Anton', 'Share Tech Mono', sans-serif;
+      background: #1e0a0a;
+      border: 1px solid #b22;
+      border-radius: 99px;
+      padding: 12px 26px;
+      font-size: 1.2rem;
+      color: #ffc0a0;
+      transition: all 0.2s ease;
+    }
+    .btnPrimary {
+      background: linear-gradient(125deg, #4a0e0e, #1f0404);
+      border: 1px solid #dc4c4c;
+      box-shadow: 0 0 12px rgba(200, 40, 40, 0.6);
+      font-size: 1.4rem;
+    }
+    .btnPrimary:active { transform: scale(0.97); background: #6a1818; }
+    .btnClose {
+      background: #0c0202cc;
+      border: 1px solid #c63;
+      color: #f0b090;
+      font-size: 0.9rem;
+      padding: 6px 16px;
+      backdrop-filter: blur(4px);
+    }
+    .btnClose:hover { background: #2a0a0a; }
+
+    /* Game field */
+    .field {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+    }
+    .field.locked .heartBtn:not(.open):not(.opening):not(.closing) {
+      pointer-events: none;
+    }
+
+    /* Demogorgon Flower button */
+    .heartBtn {
+      position: absolute;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(12px) scale(0.94);
+      animation: fadeInUpStranger 0.55s forwards ease-out;
+      z-index: 5;
+      outline: none;
+    }
+    @keyframes fadeInUpStranger {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    /* Flower image (carnivorous plant style) */
+    .heartImg {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 30% 40%, #b71c1c, #4a0000);
+      border-radius: 45% 55% 40% 60% / 50% 45% 55% 50%;
+      box-shadow: 0 0 0 3px #a0321e, inset 0 0 15px rgba(255,80,40,0.5);
+      transition: all 0.2s ease;
+    }
+    /* Tentacle petals */
+    .heartImg::before,
+    .heartImg::after {
+      content: "";
+      position: absolute;
+      background: #9e2a2a;
+      border-radius: 40%;
+      width: 35%;
+      height: 35%;
+      top: -15%;
+      left: 15%;
+      box-shadow: 0 0 6px #e34;
+      filter: blur(1px);
+    }
+    .heartImg::after {
+      top: auto;
+      bottom: -15%;
+      left: auto;
+      right: 15%;
+    }
+    .heartBtn:hover .heartImg {
+      transform: scale(1.03);
+      box-shadow: 0 0 20px #f44, inset 0 0 20px rgba(255,80,80,0.6);
+    }
+
+    /* Open container */
+    .heartOpen {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: var(--open-width);
+      height: calc(var(--note-h) + var(--open-size));
+      opacity: 0;
+      transition: opacity 0.1s;
+      pointer-events: none;
+      z-index: 8;
+    }
+    .heartBtn.opening .heartOpen,
+    .heartBtn.open .heartOpen,
+    .heartBtn.closing .heartOpen {
+      opacity: 1;
+    }
+
+    /* Message note */
+    .message {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) translateY(12px) scale(0.97);
+      width: var(--open-width);
+      height: var(--note-h);
+      background: #120b1cbb;
+      border: 1px solid #8b2626;
+      border-radius: 20px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.8), 0 0 0 2px rgba(170, 40, 40, 0.4), inset 0 0 20px rgba(0,0,0,0.5);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transition: opacity var(--note-fade-ms) ease, transform var(--note-move-ms) cubic-bezier(0.2, 0.95, 0.3, 1);
+      pointer-events: auto;
+      z-index: 25;
+    }
+    .heartBtn.opening .message,
+    .heartBtn.open .message {
+      opacity: 1;
+      transform: translate(-50%, -50%) translateY(0) scale(1);
+    }
+    .qText {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1rem;
+      line-height: 1.4;
+      color: #f2dbc0;
+      text-align: center;
+      margin: 8px 0;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.25);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .messageFooter {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    /* Splitting flower halves (Demogorgon effect) */
+    .half {
+      position: absolute;
+      left: 50%;
+      width: var(--open-size);
+      height: calc(var(--open-size) / 2);
+      margin-left: calc(var(--open-size) / -2);
+      overflow: hidden;
+      z-index: 12;
+      pointer-events: none;
+      transition: transform var(--split-ms) cubic-bezier(0.2, 0.9, 0.2, 1.1);
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.5));
+    }
+    .half .flowerPart {
+      position: absolute;
+      left: 0;
+      width: var(--open-size);
+      height: var(--open-size);
+      background: radial-gradient(ellipse at 30% 40%, #c52828, #5a0a0a);
+      border-radius: 50% 40% 50% 40%;
+      box-shadow: inset 0 0 12px #f66, 0 0 8px #a00;
+    }
+    .half.top {
+      top: calc(50% - (var(--note-h) / 2) - (var(--open-size) / 2));
+      transform: translateY(calc(var(--closed-top-shift)));
+    }
+    .half.top .flowerPart {
+      top: 0;
+      border-radius: 50% 50% 30% 30%;
+    }
+    .half.bottom {
+      top: calc(50% + (var(--note-h) / 2));
+      transform: translateY(calc(var(--closed-bottom-shift)));
+    }
+    .half.bottom .flowerPart {
+      top: calc(var(--open-size) / -2);
+      border-radius: 30% 30% 50% 50%;
+    }
+    
+    .heartBtn.opening .half.top,
+    .heartBtn.open .half.top { transform: translateY(0); }
+    .heartBtn.opening .half.bottom,
+    .heartBtn.open .half.bottom { transform: translateY(0); }
+    .heartBtn.closing .half.top { transform: translateY(calc(var(--closed-top-shift))); }
+    .heartBtn.closing .half.bottom { transform: translateY(calc(var(--closed-bottom-shift))); }
+
+    /* Completion overlay */
+    .doneOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .doneOverlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(6px);
+    }
+    .doneCard {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(550px, calc(100vw - 40px));
+      background: #0a0413aa;
+      border: 2px solid #a22;
+      border-radius: 32px;
+      backdrop-filter: blur(16px);
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .doneCard h2 {
+      font-size: 2.6rem;
+      font-family: 'Anton', sans-serif;
+      color: #f0bca0;
+      text-shadow: 0 0 6px #b11;
+    }
+  </style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div class="particles" id="particles"></div>
+
+<div class="counter">
+  <span class="dot"></span>
+  <span><span id="doneCount">0</span>/<span id="totalCount">0</span></span>
+</div>
+
+<section class="screen active" id="startScreen">
+  <div class="startCard">
+    <h1>There is/There are</h1>
+    <p>✦ open the Demogorgon flowers ✦</p>
+    <button class="btn btnPrimary" id="startBtn">⚡ ENTER THE UPSIDE DOWN ⚡</button>
+  </div>
+</section>
+
+<section class="screen" id="gameScreen">
+  <div class="field" id="field"></div>
+  <div class="doneOverlay" id="doneOverlay">
+    <div class="dim"></div>
+    <div class="doneCard">
+      <h2>⚡ THE GATE CLOSED ⚡</h2>
+      <p>You collected all the secrets of the Upside Down.</p>
+      <button class="btn btnPrimary" id="againBtn">↺ PLAY AGAIN</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  // QUESTIONS — fill in "There is" or "There are"
+  const QUESTIONS = [
+    "______ a school in Hawkins.",
+    "______ many students in the school.",
+    "______ a police station in the town.",
+    "______ many monsters in the streets.",
+    "______ a boy named Mike.",
+    "______ three of Mike's best friends.",
+    "______ a big forest near Hawkins.",
+    "______ many strange secrets in the forest.",
+    "______ a laboratory near the town.",
+    "______ many people inside the laboratory."
+  ];
+
+  const startScreen = document.getElementById('startScreen');
+  const gameScreen = document.getElementById('gameScreen');
+  const startBtn = document.getElementById('startBtn');
+  const field = document.getElementById('field');
+  const doneCountEl = document.getElementById('doneCount');
+  const totalCountEl = document.getElementById('totalCount');
+  const doneOverlay = document.getElementById('doneOverlay');
+  const againBtn = document.getElementById('againBtn');
+  const particlesDiv = document.getElementById('particles');
+
+  let openedIndex = null, openedBtn = null;
+  let completed = new Set();
+
+  // Create floating particles — more vivid and abundant
+  function createParticles() {
+    for (let i = 0; i < 80; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 5 + 2;
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = Math.random() * 8 + 4 + 's';
+      p.style.animationDelay = Math.random() * 12 + 's';
+      p.style.opacity = Math.random() * 0.6 + 0.2;
+      particlesDiv.appendChild(p);
+    }
+  }
+  createParticles();
+
+  function updateCounter() {
+    doneCountEl.textContent = completed.size;
+    totalCountEl.textContent = QUESTIONS.length;
+  }
+
+  function buildHalf(part) {
+    const half = document.createElement('div');
+    half.className = `half ${part}`;
+    const flowerPart = document.createElement('div');
+    flowerPart.className = 'flowerPart';
+    half.appendChild(flowerPart);
+    return half;
+  }
+
+  function buildHeartButton(index, size) {
+    const btn = document.createElement('button');
+    btn.className = 'heartBtn';
+    btn.style.width = size + 'px';
+    btn.style.height = size + 'px';
+
+    const noteWidth = Math.min(290, Math.max(210, window.innerWidth - 100));
+    const noteHeight = 340;
+    const closedTopShift = noteHeight / 2;
+    const closedBottomShift = -noteHeight / 2;
+
+    btn.style.setProperty('--open-size', size + 'px');
+    btn.style.setProperty('--open-width', noteWidth + 'px');
+    btn.style.setProperty('--note-h', noteHeight + 'px');
+    btn.style.setProperty('--closed-top-shift', closedTopShift + 'px');
+    btn.style.setProperty('--closed-bottom-shift', closedBottomShift + 'px');
+
+    const imgDiv = document.createElement('div');
+    imgDiv.className = 'heartImg';
+
+    const openDiv = document.createElement('div');
+    openDiv.className = 'heartOpen';
+    const topHalf = buildHalf('top');
+    const bottomHalf = buildHalf('bottom');
+
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'message';
+    const textPara = document.createElement('p');
+    textPara.className = 'qText';
+    textPara.textContent = QUESTIONS[index];
+    const footerDiv = document.createElement('div');
+    footerDiv.className = 'messageFooter';
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'btn btnClose';
+    closeBtn.textContent = '✖ CLOSE GATE ✖';
+    closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeHeart(); });
+    footerDiv.appendChild(closeBtn);
+    msgDiv.appendChild(textPara);
+    msgDiv.appendChild(footerDiv);
+    openDiv.appendChild(topHalf);
+    openDiv.appendChild(bottomHalf);
+    openDiv.appendChild(msgDiv);
+    btn.appendChild(imgDiv);
+    btn.appendChild(openDiv);
+    btn.addEventListener('click', (e) => { e.stopPropagation(); openHeart(index, btn); });
+    return btn;
+  }
+
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+  function getSafePadding() {
+    const vw = field.clientWidth, vh = field.clientHeight;
+    const noteW = Math.min(290, Math.max(210, vw - 100));
+    const maxHeart = Math.min(115, vw * 0.22);
+    const openW = Math.max(noteW, maxHeart);
+    const openH = 340 + maxHeart;
+    const padX = Math.ceil(openW / 2) + 28;  // Increased padding for more distance
+    const padY = Math.ceil(openH / 2) + 30;  // Increased vertical spacing
+    return {
+      padLeft: clamp(padX, 45, Math.floor(vw * 0.48)),
+      padRight: clamp(padX, 45, Math.floor(vw * 0.48)),
+      padTop: clamp(padY, 120, Math.floor(vh * 0.48)),
+      padBottom: clamp(padY, 120, Math.floor(vh * 0.48))
+    };
+  }
+
+  function placeHeartsRandomly() {
+    field.innerHTML = "";
+    const placed = [];
+    const vw = field.clientWidth, vh = field.clientHeight;
+    const pads = getSafePadding();
+    for (let i = 0; i < QUESTIONS.length; i++) {
+      const size = rand(70, Math.min(112, vw * 0.22));
+      const btn = buildHeartButton(i, size);
+      btn.style.animationDelay = (i * 35) + "ms";
+      let x, y, ok = false;
+      const minX = Math.max(20, pads.padLeft);
+      const maxX = Math.max(minX + 1, vw - pads.padRight - size);
+      const minY = Math.max(80, pads.padTop);
+      const maxY = Math.max(minY + 1, vh - pads.padBottom - size);
+      for (let t = 0; t < 1800; t++) {
+        x = rand(minX, maxX); y = rand(minY, maxY);
+        ok = true;
+        for (const p of placed) {
+          // Much larger collision distance to spread flowers apart
+          if (Math.hypot(x + size/2 - (p.x + p.s/2), y + size/2 - (p.y + p.s/2)) < (size*0.5 + p.s*0.5 + 45)) { 
+            ok = false; break; 
+          }
+        }
+        if (ok) break;
+      }
+      btn.style.left = clamp(x, minX, maxX) + "px";
+      btn.style.top = clamp(y, minY, maxY) + "px";
+      placed.push({ x: parseFloat(btn.style.left), y: parseFloat(btn.style.top), s: size });
+      field.appendChild(btn);
+    }
+  }
+
+  function lockField() { field.classList.add('locked'); }
+  function unlockField() { field.classList.remove('locked'); }
+
+  function openHeart(index, btnEl) {
+    if (completed.has(index) || openedBtn) return;
+    openedIndex = index; openedBtn = btnEl;
+    lockField();
+    btnEl.classList.remove('closing');
+    btnEl.classList.add('opening');
+    requestAnimationFrame(() => btnEl.classList.add('open'));
+  }
+
+  function closeHeart() {
+    if (openedIndex === null || !openedBtn) return;
+    const btnEl = openedBtn;
+    const idx = openedIndex;
+    btnEl.classList.remove('open', 'opening');
+    btnEl.classList.add('closing');
+    setTimeout(() => {
+      if (btnEl && btnEl.parentNode) {
+        btnEl.style.transition = "opacity 0.15s ease, transform 0.2s ease";
+        btnEl.style.opacity = "0";
+        btnEl.style.transform = "scale(0.92)";
+        setTimeout(() => btnEl.remove(), 150);
+      }
+      completed.add(idx);
+      openedIndex = null; openedBtn = null;
+      unlockField();
+      updateCounter();
+      if (completed.size === QUESTIONS.length) {
+        setTimeout(() => { doneOverlay.classList.add('active'); }, 200);
+      }
+    }, 420);
+  }
+
+  function resetGame() {
+    completed.clear();
+    if (openedBtn) openedBtn = null;
+    unlockField();
+    doneOverlay.classList.remove('active');
+    updateCounter();
+    placeHeartsRandomly();
+  }
+
+  function switchScreen(from, to) {
+    from.classList.remove('active');
+    to.classList.add('active');
+  }
+
+  startBtn.onclick = () => { switchScreen(startScreen, gameScreen); resetGame(); };
+  againBtn.onclick = () => { 
+    if (gameScreen.classList.contains('active')) {
+      resetGame();
+    } else {
+      switchScreen(startScreen, gameScreen);
+      resetGame();
+    }
+  };
+
+  document.addEventListener('keydown', (e) => { if (e.key === "Escape" && openedBtn) closeHeart(); });
+  
+  let resizeTimer;
+  window.addEventListener('resize', () => { 
+    if (gameScreen.classList.contains('active') && !openedBtn) { 
+      clearTimeout(resizeTimer); 
+      resizeTimer = setTimeout(() => placeHeartsRandomly(), 200); 
+    }
+  });
+  
+  updateCounter();
+  totalCountEl.textContent = QUESTIONS.length;
+</script>
+</body>
+</html>
